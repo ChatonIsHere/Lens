@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/badge-256.png" width="128" alt=""></p>
+
 # Lens
 
 A MelonLoader mod for playing A Township Tale on PC VR at a higher frame rate, by having the game draw less. Every
@@ -96,3 +98,5 @@ Lens started as a fork of [FastTale](https://github.com/CircuitLord/FastTale) by
 MSAA, bloom and grass settings are from it. MIT licensed; see `LICENSE`.
 
 Lens is an unofficial fan-made mod, not made or endorsed by Alta. It contains no game files.
+
+Icon: <a href="https://www.flaticon.com/free-icons/lens" title="lens icons">Lens icons created by Magnific - Flaticon</a>

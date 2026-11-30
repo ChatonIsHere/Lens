@@ -9,7 +9,8 @@ namespace Lens;
 // (Unconfirmed).
 internal static class Tablet
 {
-    public static void Register() => TabletUI.AddApp("Lens", "LENS", Home);
+    // On the bubble menu with the Lens badge (TabletUILib 1.2.0).
+    public static void Register() => TabletUI.Wheel.App("Lens", "LENS", Home).Image("Lens.Tablet.png", "Lens");
 
     private static Page Start(string title, string about)
     {
