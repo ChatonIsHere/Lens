@@ -67,7 +67,7 @@ internal static class Tablet
     {
         var page = Start("EXTRAS", "Extra renders and effects");
         Pick(page, "others' viewfinders", LensConfig._otherPlayersCameras, (true, "on"), (false, "off"));
-        Pick(page, "overview camera", LensConfig._overviewCamera, (true, "on"), (false, "off"));
+        Pick(page, "overview camera", LensConfig._overviewCamera, (false, "off in VR"), (true, "on"));
         Pick(page, "bloom", LensConfig._bloom, (true, "on"), (false, "off"));
         Pick(page, "grass", LensConfig._grass, (true, "on"), (false, "off"));
         Pick(page, "water reflections", LensConfig._waterReflections, (true, "on"), (false, "off"));

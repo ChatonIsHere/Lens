@@ -36,6 +36,9 @@ internal static class LensConfig
     internal static MelonPreferences_Entry<int> _uploadBufferMb;
     internal static MelonPreferences_Entry<bool> _warmShaders;
     internal static MelonPreferences_Entry<bool> _benchmark;
+    // Which defaults this file has had applied: changing a default doesn't reach a file that already holds the old one.
+    private static MelonPreferences_Entry<int> _settingsVersion;
+    private const int SettingsVersion = 2;
 
     public static float RenderScale => Math.Max(0f, _renderScale.Value);
     public static int Msaa => _msaa.Value;
@@ -90,7 +93,7 @@ internal static class LensConfig
         _viewDistance = c.CreateEntry("ViewDistance", 0f, description: "How far you can see, in metres (0 keeps the game's). Nothing past it is drawn.");
         _cullDistance = c.CreateEntry("CullDistance", 0f, description: "How far away small things on the default layer are drawn, in metres (0 keeps the game's 100).");
         _otherPlayersCameras = c.CreateEntry("OtherPlayersCameras", true, description: "Show the viewfinder of a camera another player holds. Each one shown renders the whole scene again.");
-        _overviewCamera = c.CreateEntry("OverviewCamera", true, description: "Render the scene's \"Overview Camera\" (false skips it). FastTale measured skipping it as a large CPU saving; the render report shows what it draws to.");
+        _overviewCamera = c.CreateEntry("OverviewCamera", false, description: "Render the scene's \"Overview Camera\" in VR (true keeps it, as the game has it). It renders the whole scene again from a fixed spot far off, for nobody: the headset doesn't show it. FastTale measured skipping it as a large CPU saving. Without a headset Lens leaves it on, as it's the only view there is.");
         _bloom = c.CreateEntry("Bloom", true, description: "The bloom glow around bright things (false turns it off).");
         _grass = c.CreateEntry("Grass", true, description: "The small grass tufts (false hides them).");
         _renderReport = c.CreateEntry("RenderReport", true, description: "Log what the game is rendering (cameras, lights and shadows, post-processing, quality settings) once each scene has settled, to see where the time goes.");
@@ -106,9 +109,24 @@ internal static class LensConfig
         _uploadBufferMb = c.CreateEntry("UploadBufferMb", 0, description: "Size of the buffer for those uploads, in MB (0 keeps the game's). A bigger one takes large textures without stalling.");
         _warmShaders = c.CreateEntry("WarmShaders", true, description: "Prepare every shader variant the game ships with as each scene loads, so materials don't stutter the first time they're seen. The game only does this on some platforms, not PC; it takes about 50 ms, once.");
         _benchmark = c.CreateEntry("Benchmark", false, description: "Measure what each setting saves: once you're in game, stand still somewhere busy (a town with torches lit) for about 30 minutes, after the world has loaded in, while Lens tries each one on its own and logs the GPU and CPU time it takes (from SteamVR). Every setting is put back afterwards and this turns itself off.");
+        _settingsVersion = c.CreateEntry("SettingsVersion", 1, description: "Which of Lens's default changes this file has had. Lens keeps it up to date; leave it be.", is_hidden: true);
+        Migrate();
         foreach (var entry in c.Entries)
             entry.OnEntryValueChangedUntyped.Subscribe((_, _) => Changed?.Invoke());
         c.SaveToFile(false);
+    }
+
+    // Version 2: the Overview Camera is off in VR by default. Lens 26.12.1 saved the old default (on) into every file,
+    // so a file from before this turns it off once; someone who wants it can turn it back on and it stays.
+    private static void Migrate()
+    {
+        if (_settingsVersion.Value >= SettingsVersion) return;
+        if (_settingsVersion.Value < 2 && _overviewCamera.Value)
+        {
+            _overviewCamera.Value = false;
+            LensMod.Log.Msg("The Overview Camera is now off in VR by default, so it's been turned off (OverviewCamera = true brings it back).");
+        }
+        _settingsVersion.Value = SettingsVersion;
     }
 
     public static bool Off(string mode) => mode.Equals("Off", StringComparison.OrdinalIgnoreCase);

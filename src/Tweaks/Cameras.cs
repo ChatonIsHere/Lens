@@ -20,7 +20,7 @@ internal static class Cameras
         LensMod.Patch(AccessTools.Method(typeof(HandCamera), "VisibilityUpdated"), "OtherPlayersCameras", typeof(Cameras), prefix: nameof(Visibility));
         LensConfig.Changed += Refresh;
         if (!LensConfig.OtherPlayersCameras) LensMod.Active.Add("other players' viewfinders hidden");
-        if (!LensConfig.OverviewCamera) LensMod.Active.Add("Overview Camera off");
+        if (!LensConfig.OverviewCamera) LensMod.Active.Add("Overview Camera off in VR");
     }
 
     // Another player's camera coming into view stays off.

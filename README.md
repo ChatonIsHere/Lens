@@ -3,7 +3,7 @@
 # Lens
 
 A MelonLoader mod for playing A Township Tale on PC VR at a higher frame rate, by having the game draw less. Every
-setting that changes the picture starts at the game's own, so installing Lens changes nothing you can see; you choose what to trade. It works
+setting that changes the picture starts at the game's own, so installing Lens changes nothing you can see; you choose what to trade. The one thing on from the start is skipping a camera the headset never shows (`OverviewCamera`). It works
 on clients only and does nothing on a server or a client without graphics.
 
 ## Settings
@@ -48,7 +48,7 @@ reloading the file) applies straight away, so you can compare in the headset.
 | Setting | What it does |
 | --- | --- |
 | `OtherPlayersCameras` | `false` hides the viewfinder of a camera another player holds; each one shown renders the whole scene again. |
-| `OverviewCamera` | `false` skips the scene's "Overview Camera", which FastTale found rendering in VR. The render report shows what it draws to. |
+| `OverviewCamera` | Off by default: in VR, Lens skips the scene's "Overview Camera", which renders the whole scene again from a fixed spot far off and isn't shown in the headset (FastTale found it, and measured skipping it as a large CPU saving). `true` keeps it. Without a headset it stays on, as it's the only view there is. |
 | `Bloom` | `false` turns off the glow around bright things. |
 | `Grass` | `false` hides the small grass tufts. |
 | `WaterReflections` | `false` stops water mirroring the scene, which renders it again for each such water. The render report shows whether any does. |

@@ -114,7 +114,8 @@ internal static class Benchmark
             ("view distance 600 m", () => LensConfig._viewDistance.Value = 600f),
             ("small things to 60 m", () => LensConfig._cullDistance.Value = 60f),
             ("grass off", () => LensConfig._grass.Value = false),
-            ("Overview Camera off", () => LensConfig._overviewCamera.Value = false),
+            // Whichever way it's set, the other way (off is the default now, so this usually measures what it costs).
+            (LensConfig.OverviewCamera ? "Overview Camera off" : "Overview Camera on", () => LensConfig._overviewCamera.Value = !LensConfig.OverviewCamera),
             ("desktop view one eye", () => LensConfig._desktopView.Value = "OneEye"),
             ("desktop view off", () => LensConfig._desktopView.Value = "Off"),
             ("anisotropic forced", () => LensConfig._anisotropic.Value = "Forced"),
