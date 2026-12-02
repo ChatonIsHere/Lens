@@ -49,6 +49,8 @@
   <ItemGroup>
     <!-- The tablet app's icon on the bubble menu. -->
     <EmbeddedResource Include="assets\icon-128.png" LogicalName="Lens.Tablet.png" />
+    <!-- The Dox Box bubble's golden swirl, shared by all Dox Box mods (DoxBox.cs). -->
+    <EmbeddedResource Include="assets\doxbox-128.png" LogicalName="Lens.DoxBox.png" />
   </ItemGroup>
 
 </Project>
