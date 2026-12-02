@@ -162,7 +162,7 @@ internal static class Benchmark
     private static float Share(Step s) => s.Interval.Count == 0 ? 0f : 100f * s.Full / s.Interval.Count;
 
     // SteamVR's numbers for the last frame, as its frame timing graph shows them; false when there's no new frame.
-    private static bool Frame(out float gpuMs, out float cpuMs, out float intervalMs)
+    internal static bool Frame(out float gpuMs, out float cpuMs, out float intervalMs)
     {
         gpuMs = cpuMs = intervalMs = 0f;
         try
@@ -257,7 +257,7 @@ internal static class Benchmark
         return v.Count == 0 ? 0f : v.Average();
     }
 
-    private static float Median(IEnumerable<float> values)
+    internal static float Median(IEnumerable<float> values)
     {
         var v = values.OrderBy(x => x).ToList();
         return v.Count == 0 ? 0f : v[v.Count / 2];

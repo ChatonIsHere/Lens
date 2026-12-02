@@ -36,6 +36,7 @@ internal static class LensConfig
     internal static MelonPreferences_Entry<int> _uploadBufferMb;
     internal static MelonPreferences_Entry<bool> _warmShaders;
     internal static MelonPreferences_Entry<bool> _benchmark;
+    internal static MelonPreferences_Entry<bool> _autoQuality;
     // Which defaults this file has had applied: changing a default doesn't reach a file that already holds the old one.
     private static MelonPreferences_Entry<int> _settingsVersion;
     private const int SettingsVersion = 2;
@@ -132,6 +133,7 @@ internal static class LensConfig
         _uploadBufferMb = c.CreateEntry("UploadBufferMb", 0, description: "Size of the buffer for those uploads, in MB (0 keeps the game's). A bigger one takes large textures without stalling.");
         _warmShaders = c.CreateEntry("WarmShaders", true, description: "Prepare every shader variant the game ships with as each scene loads, so materials don't stutter the first time they're seen. The game only does this on some platforms, not PC; it takes about 50 ms, once.");
         _benchmark = c.CreateEntry("Benchmark", false, description: "Measure what each setting saves: once you're in game, stand still somewhere busy (a town with torches lit) for about 30 minutes, after the world has loaded in, while Lens tries each one on its own and logs the GPU and CPU time it takes (from SteamVR). Every setting is put back afterwards and this turns itself off.");
+        _autoQuality = c.CreateEntry("AutoQuality", false, description: "Find settings that hold the headset's full frame rate: once you're in game, stand still somewhere busy for a few minutes while Lens adds savings one at a time, the ones you'd notice least first, and keeps those that help. Needs SteamVR. The result is saved (Undo on the tablet puts back what you had) and this turns itself off.");
         _settingsVersion = c.CreateEntry("SettingsVersion", 1, description: "Which of Lens's default changes this file has had. Lens keeps it up to date; leave it be.", is_hidden: true);
         Migrate();
 

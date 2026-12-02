@@ -21,13 +21,19 @@ internal static class Tablet
         return page;
     }
 
-    private static Page Home() =>
-        Start("LENS", "Graphics settings; each applies at once")
+    private static Page Home()
+    {
+        var page = Start("LENS", AutoQuality.Running ? $"Auto quality: {AutoQuality.Status}. Keep still." : "Graphics settings; each applies at once");
+        if (AutoQuality.Running) return page.Button("stop", "auto quality; settings as they were", AutoQuality.Stop);
+        page.Button("auto quality", "find settings that hold full rate", AutoQuality.Start);
+        if (AutoQuality.CanUndo) page.Button("undo", "settings before auto quality", AutoQuality.Undo);
+        return page
             .Link("resolution", "and anti-aliasing", Resolution)
             .Link("shadows", Shadows)
             .Link("distance", "trees, props, view", Distance)
             .Link("extras", "effects, characters, loading", Extras)
             .Link("experimental", "looks, not speed", Experimental);
+    }
 
     private static Page Resolution()
     {
@@ -86,6 +92,7 @@ internal static class Tablet
     {
         var page = Start("EXPERIMENTAL", "Looks, not speed; never brighter");
         Pick(page, "experimental looks", LensConfig._experimental, (false, "off"), (true, "on"));
+        Preset(page);
         if (!LensConfig.Experimental) return page;
         Pick(page, "ambient occlusion", LensConfig._ambientOcclusion, (0f, "off"), (0.5f, "subtle"), (0.75f, "medium"), (1f, "strong"));
         Pick(page, "sky light", LensConfig._skyLight, (0f, "game"), (0.3f, "30%"), (0.5f, "50%"), (0.8f, "80%"), (1f, "100%"));
@@ -93,6 +100,38 @@ internal static class Tablet
         Pick(page, "vibrance", LensConfig._vibrance, (0f, "game"), (5f, "+5%"), (10f, "+10%"), (15f, "+15%"), (20f, "+20%"));
         Pick(page, "soft particles", LensConfig._softParticles, (false, "off"), (true, "on"));
         return page;
+    }
+
+    // Every experimental setting at once: ambient occlusion, sky light, contrast, vibrance. Soft particles go on with any.
+    private static readonly (string name, float occlusion, float sky, float contrast, float vibrance)[] Presets =
+    {
+        ("subtle", 0.5f, 0.5f, 5f, 5f),
+        ("balanced", 0.75f, 0.8f, 8f, 10f),
+        ("rich", 1f, 1f, 12f, 15f),
+    };
+
+    // Shows the preset the settings match ("custom" for none); a press goes to the next, and from the last back to off.
+    private static void Preset(Page page)
+    {
+        int at = !LensConfig.Experimental ? -1 : Array.FindIndex(Presets, p => LensConfig._ambientOcclusion.Value == p.occlusion
+            && LensConfig._skyLight.Value == p.sky && LensConfig._contrast.Value == p.contrast && LensConfig._vibrance.Value == p.vibrance
+            && LensConfig._softParticles.Value);
+        string shown = !LensConfig.Experimental ? "off" : at >= 0 ? Presets[at].name : "custom";
+        page.Add("preset", shown, () =>
+        {
+            if (at == Presets.Length - 1)
+            {
+                Unconfirmed.Set(LensConfig._experimental, false);
+                return;
+            }
+            var p = Presets[at + 1];
+            Unconfirmed.Set(LensConfig._experimental, true);
+            Unconfirmed.Set(LensConfig._ambientOcclusion, p.occlusion);
+            Unconfirmed.Set(LensConfig._skyLight, p.sky);
+            Unconfirmed.Set(LensConfig._contrast, p.contrast);
+            Unconfirmed.Set(LensConfig._vibrance, p.vibrance);
+            Unconfirmed.Set(LensConfig._softParticles, true);
+        });
     }
 
     // A row showing the setting's value; a press steps to the next option. A value set in the file that isn't one of

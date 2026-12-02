@@ -85,6 +85,7 @@ public class LensMod : MelonMod
         RenderReport.Tick();
         Unconfirmed.Tick();
         Benchmark.Tick();
+        AutoQuality.Tick();
     }
 
     public override void OnLateUpdate()
@@ -98,6 +99,7 @@ public class LensMod : MelonMod
     {
         if (_harmony == null) return;
         Benchmark.Restore();
+        AutoQuality.Stop();
         Unconfirmed.Revert(" (the game closed before they were kept)");
     }
 

@@ -72,6 +72,14 @@ advantage over other players.
 | `Vibrance` | Colour added to the game's own, in percent. It applies before the game's colour effects, so injury still drains it. | `10` |
 | `SoftParticles` | Smoke, fire and dust fade out where they meet the ground and walls instead of cutting a hard line through them. Only particles whose shaders support it change; it made no visible difference in testing so far. | `true` |
 
+On the tablet, the preset row sets them all at once. Each preset turns soft particles on too:
+
+| Preset | `AmbientOcclusion` | `SkyLight` | `Contrast` | `Vibrance` |
+| --- | --- | --- | --- | --- |
+| Subtle | `0.5` | `0.5` | `5` | `5` |
+| Balanced | `0.75` | `0.8` | `8` | `10` |
+| Rich | `1` | `1` | `12` | `15` |
+
 Tested in game (December 2026) with screenshots at midday and at night: each setting on its own and all of them
 together only ever made the picture darker or more colourful, never brighter, and the injury effect still drains
 the colour with `Vibrance` on. The sun's and moon's shadows are already at full strength, so there's no setting
@@ -87,6 +95,17 @@ row shows a setting; press it to step to the next value. The experimental settin
 once its first row turns them on. A change applies at once and the tablet asks to keep it:
 unless you press Keep within 15 seconds of the last change, everything goes back to how it was. Nothing is saved
 until you keep it. Lens works the same without TabletUILib, with the settings in the file only.
+
+## Auto quality
+
+Press Auto quality on the tablet, or set `AutoQuality = true`, then stand still somewhere busy once the world has
+loaded in. Lens measures the game as it is, then adds one saving at a time, the ones you'd notice least first:
+torch shadows further off and at lower detail, no shadows from small things, simpler distant grass, props and trees,
+hard torch shadows, 2 shadow cascades, bloom off, less anti-aliasing, hard sun shadows, a lower render scale, and so
+on. Each step takes 14 seconds. It keeps a saving only if it helped, and stops once the headset gets 95% of its
+frames on time with the busier of GPU and CPU under 85% of a frame. The result is saved. Undo on the tablet puts
+back what you had before, and Stop does the same during a run. It needs SteamVR, and it never undoes a saving you'd
+already set yourself.
 
 ## What costs the most
 
