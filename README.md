@@ -57,10 +57,30 @@ reloading the file) applies straight away, so you can compare in the headset.
 | `UploadMs`, `UploadBufferMb` | Time a frame and buffer size for sending loaded textures and meshes to the graphics card. More means fewer hitches walking into new areas; try `4` and `64`. |
 | `WarmShaders` | On by default: prepares every shader variant the game ships as each scene loads, so materials don't stutter the first time they're seen. The game only does this on some platforms, not PC; it takes about 50 ms. |
 
+### Experimental: looks
+
+Under `[LensExperimental]`, for making the game look better rather than run faster. Nothing here does anything until
+`Enabled = true`, and most of it costs a little frame time. None of it can make anything brighter than the game has
+it, thin the fog or hide the game's own effects (injury draining the colour, fades, the death effect), so it gives no
+advantage over other players.
+
+| Setting | What it does | To try |
+| --- | --- | --- |
+| `AmbientOcclusion` | Shading in creases, corners and where things meet the ground. It's the game's own effect, which it ships switched off. Costs GPU time. | `1` |
+| `SkyLight` | The game lights everything in shade with one flat ambient colour, whichever way it faces. This keeps that colour for surfaces facing up and gives sideways and downward ones less, so shapes in shade read as shapes. `0` to `1`. | `0.5` |
+| `Contrast` | Contrast added to the game's own, `0` to `50`. | `15` |
+| `Vibrance` | Colour added to the game's own, in percent. It applies before the game's colour effects, so injury still drains it. | `20` |
+| `ShadowDepth` | How dark the sun's and moon's shadows are at least, `0` to `1`. Never lighter than the game's. | `0.9` |
+| `SoftParticles` | Smoke, fire and dust fade out where they meet the ground and walls instead of cutting a hard line through them. Only particles whose shaders support it change. | `true` |
+
+The render report shows the ambient light, the sun's shadow strength, ambient occlusion and the colour grading as
+they are, with these applied.
+
 ## On the tablet
 
 With [TabletUILib](https://github.com/SmoothieBrain/TabletUILib) installed too, Lens is on the tablet's wheel. Each
-row shows a setting; press it to step to the next value. A change applies at once and the tablet asks to keep it:
+row shows a setting; press it to step to the next value. The experimental settings are on their own page, shown
+once its first row turns them on. A change applies at once and the tablet asks to keep it:
 unless you press Keep within 15 seconds of the last change, everything goes back to how it was. Nothing is saved
 until you keep it. Lens works the same without TabletUILib, with the settings in the file only.
 

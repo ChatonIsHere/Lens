@@ -122,6 +122,9 @@ internal static class Benchmark
             ("2 skin weights", () => LensConfig._skinWeights.Value = 2),
             ("no skinning out of view", () => LensConfig._offscreenSkinning.Value = false),
             ("no water reflections", () => LensConfig._waterReflections.Value = false),
+            // What the experimental looks cost (turning them on turns on any others set too).
+            ("experimental: ambient occlusion 1", () => { LensConfig._experimental.Value = true; LensConfig._ambientOcclusion.Value = 1f; }),
+            ("experimental: soft particles", () => { LensConfig._experimental.Value = true; LensConfig._softParticles.Value = true; }),
         };
         steps = new List<Step>();
         for (int i = 0; i < tried.Length; i++)

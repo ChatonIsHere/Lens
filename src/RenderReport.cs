@@ -87,6 +87,7 @@ internal static class RenderReport
         s.Append($"  Meshes casting shadows: {meshes.Count}, under 0.5 m across {meshes.Count(r => r.bounds.size.magnitude < 0.5f)}, under 1 m {meshes.Count(r => r.bounds.size.magnitude < 1f)}\n");
         var lists = Resources.FindObjectsOfTypeAll<ShaderVariantCollection>();
         s.Append($"  Shader lists loaded: {lists.Length}, warmed {lists.Count(c => c.isWarmedUp)}, {lists.Sum(c => c.variantCount)} variants\n");
+        s.Append(Lens.Tweaks.Looks.Report());
         s.Append($"  Fire effects burning: {Object.FindObjectsOfType<PooledFireEffect>().Count(f => f.isActiveAndEnabled)}\n");
         s.Append($"  Lens settings at start: {(LensMod.Active.Count == 0 ? "none" : string.Join(", ", LensMod.Active))}");
         return s.ToString();

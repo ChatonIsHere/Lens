@@ -40,6 +40,15 @@ internal static class LensConfig
     private static MelonPreferences_Entry<int> _settingsVersion;
     private const int SettingsVersion = 2;
 
+    // [LensExperimental]: settings for looks rather than speed, all off until Enabled is set.
+    internal static MelonPreferences_Entry<bool> _experimental;
+    internal static MelonPreferences_Entry<float> _ambientOcclusion;
+    internal static MelonPreferences_Entry<float> _skyLight;
+    internal static MelonPreferences_Entry<float> _contrast;
+    internal static MelonPreferences_Entry<float> _vibrance;
+    internal static MelonPreferences_Entry<float> _shadowDepth;
+    internal static MelonPreferences_Entry<bool> _softParticles;
+
     public static float RenderScale => Math.Max(0f, _renderScale.Value);
     public static int Msaa => _msaa.Value;
     public static float ShadowDistance => Math.Max(0f, _shadowDistance.Value);
@@ -69,13 +78,29 @@ internal static class LensConfig
     public static int UploadBufferMb => Math.Max(0, Math.Min(256, _uploadBufferMb.Value));
     public static bool WarmShaders => _warmShaders.Value;
 
+    // Each reads 0 (or false) while the experimental settings are off. None of them can make anything brighter than
+    // the game has it: they add shading, colour and contrast only.
+    public static bool Experimental => _experimental.Value;
+    public static float AmbientOcclusion => Experimental ? Clamp(_ambientOcclusion.Value, 0f, 4f) : 0f;
+    public static float SkyLight => Experimental ? Clamp(_skyLight.Value, 0f, 1f) : 0f;
+    public static float Contrast => Experimental ? Clamp(_contrast.Value, 0f, 50f) : 0f;
+    public static float Vibrance => Experimental ? Clamp(_vibrance.Value, 0f, 100f) : 0f;
+    public static float ShadowDepth => Experimental ? Clamp(_shadowDepth.Value, 0f, 1f) : 0f;
+    public static bool SoftParticles => Experimental && _softParticles.Value;
+
+    private static float Clamp(float v, float min, float max) => float.IsNaN(v) ? min : Math.Max(min, Math.Min(max, v));
+
     // Any setting changed while the game runs.
     public static event Action Changed;
 
-    private static MelonPreferences_Category category;
-    internal static System.Collections.Generic.List<MelonPreferences_Entry> Entries => category.Entries;
+    private static MelonPreferences_Category category, experimental;
+    internal static System.Collections.Generic.List<MelonPreferences_Entry> Entries => [.. category.Entries, .. experimental.Entries];
 
-    public static void Save() => category.SaveToFile(false);
+    public static void Save()
+    {
+        category.SaveToFile(false);
+        experimental.SaveToFile(false);
+    }
 
     public static void Init()
     {
@@ -111,9 +136,19 @@ internal static class LensConfig
         _benchmark = c.CreateEntry("Benchmark", false, description: "Measure what each setting saves: once you're in game, stand still somewhere busy (a town with torches lit) for about 30 minutes, after the world has loaded in, while Lens tries each one on its own and logs the GPU and CPU time it takes (from SteamVR). Every setting is put back afterwards and this turns itself off.");
         _settingsVersion = c.CreateEntry("SettingsVersion", 1, description: "Which of Lens's default changes this file has had. Lens keeps it up to date; leave it be.", is_hidden: true);
         Migrate();
-        foreach (var entry in c.Entries)
+
+        var x = experimental = MelonPreferences.CreateCategory("LensExperimental", "Lens (experimental)");
+        _experimental = x.CreateEntry("Enabled", false, description: "Turn on the experimental settings below, which are for looks rather than speed: most cost a little frame time. While this is false none of them does anything. None can make anything brighter than the game has it, and the game's own effects (injury draining the colour, fades, the death effect) still show.");
+        _ambientOcclusion = x.CreateEntry("AmbientOcclusion", 0f, description: "Shading in creases, corners and where things meet the ground: the game's own ambient occlusion, which it ships switched off. 0.5 is subtle, 1 medium, 1.5 strong (0 keeps it off). Costs some GPU time.");
+        _skyLight = x.CreateEntry("SkyLight", 0f, description: "Ambient light from the sky instead of from everywhere at once: surfaces facing up keep the game's ambient light, those facing sideways and down get less, so shapes in shade stop looking flat. 0 to 1 (0 keeps the game's); try 0.5.");
+        _contrast = x.CreateEntry("Contrast", 0f, description: "Contrast added to the game's own, 0 to 50 (0 keeps the game's); try 15.");
+        _vibrance = x.CreateEntry("Vibrance", 0f, description: "Colour added to the game's own, in percent, 0 to 100 (0 keeps the game's); try 20. It applies before the game's colour effects, so injury still drains the colour.");
+        _shadowDepth = x.CreateEntry("ShadowDepth", 0f, description: "How dark the sun's and moon's shadows are at least, 0 to 1 (0 keeps the game's; 1 is fully dark). Never lighter than the game's own.");
+        _softParticles = x.CreateEntry("SoftParticles", false, description: "Smoke, fire and dust fade out where they meet the ground and walls instead of cutting a hard line through them. Only particles whose shaders support it change.");
+
+        foreach (var entry in Entries)
             entry.OnEntryValueChangedUntyped.Subscribe((_, _) => Changed?.Invoke());
-        c.SaveToFile(false);
+        Save();
     }
 
     // Version 2: the Overview Camera is off in VR by default. Lens 26.12.1 saved the old default (on) into every file,

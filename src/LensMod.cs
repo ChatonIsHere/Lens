@@ -47,6 +47,7 @@ public class LensMod : MelonMod
         Bloom.Apply();
         Props.Apply();
         World.Apply();
+        Looks.Apply();
         if (LensConfig.WarmShaders) Active.Add("shader warm-up");
         MelonEvents.OnApplicationLateStart.Subscribe(() =>
         {
@@ -80,9 +81,16 @@ public class LensMod : MelonMod
         Cameras.Tick();
         Shadows.Tick();
         World.Tick();
+        Looks.Tick();
         RenderReport.Tick();
         Unconfirmed.Tick();
         Benchmark.Tick();
+    }
+
+    public override void OnLateUpdate()
+    {
+        if (_harmony == null) return;
+        Looks.LateTick();
     }
 
     // Changes nobody kept don't outlive the game.

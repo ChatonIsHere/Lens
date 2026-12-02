@@ -26,7 +26,8 @@ internal static class Tablet
             .Link("resolution", "and anti-aliasing", Resolution)
             .Link("shadows", Shadows)
             .Link("distance", "trees, props, view", Distance)
-            .Link("extras", "effects, characters, loading", Extras);
+            .Link("extras", "effects, characters, loading", Extras)
+            .Link("experimental", "looks, not speed", Experimental);
 
     private static Page Resolution()
     {
@@ -77,6 +78,21 @@ internal static class Tablet
         Pick(page, "upload buffer", LensConfig._uploadBufferMb, (0, "game"), (16, "16 MB"), (32, "32 MB"), (64, "64 MB"));
         Pick(page, "warm shaders", LensConfig._warmShaders, (true, "on"), (false, "off, next load"));
         page.Button("render report", "to the log now", RenderReport.Now);
+        return page;
+    }
+
+    // Settings for looks rather than speed, shown once the first row turns them on.
+    private static Page Experimental()
+    {
+        var page = Start("EXPERIMENTAL", "Looks, not speed; never brighter");
+        Pick(page, "experimental looks", LensConfig._experimental, (false, "off"), (true, "on"));
+        if (!LensConfig.Experimental) return page;
+        Pick(page, "ambient occlusion", LensConfig._ambientOcclusion, (0f, "off"), (0.5f, "subtle"), (1f, "medium"), (1.5f, "strong"));
+        Pick(page, "sky light", LensConfig._skyLight, (0f, "game"), (0.3f, "30%"), (0.5f, "50%"), (0.7f, "70%"));
+        Pick(page, "contrast", LensConfig._contrast, (0f, "game"), (10f, "+10"), (20f, "+20"), (30f, "+30"));
+        Pick(page, "vibrance", LensConfig._vibrance, (0f, "game"), (10f, "+10%"), (20f, "+20%"), (35f, "+35%"));
+        Pick(page, "shadow depth", LensConfig._shadowDepth, (0f, "game"), (0.8f, "80%"), (0.9f, "90%"), (1f, "full"));
+        Pick(page, "soft particles", LensConfig._softParticles, (false, "off"), (true, "on"));
         return page;
     }
 
