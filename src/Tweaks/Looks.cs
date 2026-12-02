@@ -32,11 +32,8 @@ internal static class Looks
     private static bool skyHeld;
     private static Color gameEquator, gameGround, wroteEquator, wroteGround;
 
-    private static readonly Dictionary<Light, float> Strength = new();
-    private static float strengthSet;
-
     private static bool softHeld, gameSoft;
-    private static float nextCheck, nextScan;
+    private static float nextCheck;
 
     // Rec. 709 luminance, as the post-processing stack's saturation uses.
     private static readonly float[] Luma = { 0.2126729f, 0.7151522f, 0.0721750f };
@@ -47,7 +44,7 @@ internal static class Looks
         LensMod.Patch(AccessTools.Method(typeof(WindowsPostProcessController), "SetColorContrast"), "Contrast", typeof(Looks), prefix: nameof(GameContrast));
         LensConfig.Changed += () =>
         {
-            nextCheck = nextScan = 0f;
+            nextCheck = 0f;
             Tick();
         };
         if (!LensConfig.Experimental) return;
@@ -56,22 +53,17 @@ internal static class Looks
         if (LensConfig.SkyLight > 0f) on.Add($"sky light {LensConfig.SkyLight:0.##}");
         if (LensConfig.Contrast > 0f) on.Add($"contrast +{LensConfig.Contrast:0}");
         if (LensConfig.Vibrance > 0f) on.Add($"vibrance +{LensConfig.Vibrance:0}%");
-        if (LensConfig.ShadowDepth > 0f) on.Add($"shadow depth {LensConfig.ShadowDepth:0.##}");
         if (LensConfig.SoftParticles) on.Add("soft particles");
         LensMod.Active.Add("experimental: " + (on.Count == 0 ? "on, nothing set" : string.Join(", ", on)));
     }
 
-    // Once a second: post-processing and soft particles; every 5 s, new lights.
+    // Once a second: post-processing and soft particles.
     public static void Tick()
     {
-        float now = Time.unscaledTime;
-        if (now < nextCheck) return;
-        nextCheck = now + 1f;
+        if (Time.unscaledTime < nextCheck) return;
+        nextCheck = Time.unscaledTime + 1f;
         Grade();
         SoftParticles();
-        if (now < nextScan && strengthSet == LensConfig.ShadowDepth) return;
-        nextScan = now + 5f;
-        ShadowDepth();
     }
 
     // Each frame, after the game has set the ambient light for it.
@@ -218,30 +210,6 @@ internal static class Looks
         set(c);
     }
 
-    // Each directional light's shadows at least this dark; a changed setting starts from the game's own again.
-    private static void ShadowDepth()
-    {
-        float d = LensConfig.ShadowDepth;
-        if (d != strengthSet || d <= 0f)
-        {
-            foreach (var kv in Strength)
-                if (kv.Key != null) kv.Key.shadowStrength = kv.Value;
-            Strength.Clear();
-            strengthSet = d;
-        }
-        if (d <= 0f) return;
-        foreach (var light in Object.FindObjectsOfType<Light>())
-        {
-            if (light.type != LightType.Directional || Strength.ContainsKey(light)) continue;
-            Strength[light] = light.shadowStrength;
-            if (light.shadowStrength < d) light.shadowStrength = d;
-        }
-        var gone = new List<Light>();
-        foreach (var light in Strength.Keys)
-            if (light == null) gone.Add(light);
-        foreach (var light in gone) Strength.Remove(light);
-    }
-
     private static void SoftParticles()
     {
         if (LensConfig.SoftParticles)
@@ -278,8 +246,9 @@ internal static class Looks
         if (volumes != null && volumes.LocalPlayer != null && volumes.LocalPlayer.HasInstantiatedProfile() && volumes.LocalPlayer.profile.TryGetSettings<ColorGrading>(out var cg))
             s += $"  Colour grading: {cg.gradingMode.value}, tonemapper {cg.tonemapper.value}, contrast {cg.contrast.value:0.#}, saturation {cg.saturation.value:0.#}, " +
                  $"exposure {cg.postExposure.value:0.##}, temperature {cg.temperature.value:0.#}\n";
-        var main = Camera.main;
-        s += $"  Soft particles: {QualitySettings.softParticles}; main camera HDR: {(main != null ? main.allowHDR.ToString() : "no camera")}\n";
+        // The game's cameras aren't tagged MainCamera, so Camera.main is empty; the player's is the one that matters.
+        var eye = PlayerController.Current != null ? PlayerController.Current.Camera : null;
+        s += $"  Soft particles: {QualitySettings.softParticles}; player camera HDR: {(eye != null ? eye.allowHDR.ToString() : "no camera")}\n";
         return s;
     }
 

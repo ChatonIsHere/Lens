@@ -66,12 +66,16 @@ advantage over other players.
 
 | Setting | What it does | To try |
 | --- | --- | --- |
-| `AmbientOcclusion` | Shading in creases, corners and where things meet the ground. It's the game's own effect, which it ships switched off. Costs GPU time. | `1` |
-| `SkyLight` | The game lights everything in shade with one flat ambient colour, whichever way it faces. This keeps that colour for surfaces facing up and gives sideways and downward ones less, so shapes in shade read as shapes. `0` to `1`. | `0.5` |
-| `Contrast` | Contrast added to the game's own, `0` to `50`. | `15` |
-| `Vibrance` | Colour added to the game's own, in percent. It applies before the game's colour effects, so injury still drains it. | `20` |
-| `ShadowDepth` | How dark the sun's and moon's shadows are at least, `0` to `1`. Never lighter than the game's. | `0.9` |
-| `SoftParticles` | Smoke, fire and dust fade out where they meet the ground and walls instead of cutting a hard line through them. Only particles whose shaders support it change. | `true` |
+| `AmbientOcclusion` | Shading in creases, corners and where things meet the ground. It's the game's own effect, which it ships switched off. Costs GPU time. | `0.75` |
+| `SkyLight` | The game lights everything in shade with one flat ambient colour, whichever way it faces. This keeps that colour for surfaces facing up and gives sideways and downward ones less, so cliffs and walls in shade read as shapes. `0` to `1`. | `0.8` |
+| `Contrast` | Contrast added to the game's own, `0` to `50`. It adds colour too: `15` with `Vibrance = 20` is already garish. | `8` |
+| `Vibrance` | Colour added to the game's own, in percent. It applies before the game's colour effects, so injury still drains it. | `10` |
+| `SoftParticles` | Smoke, fire and dust fade out where they meet the ground and walls instead of cutting a hard line through them. Only particles whose shaders support it change; it made no visible difference in testing so far. | `true` |
+
+Tested in game (December 2026) with screenshots at midday and at night: each setting on its own and all of them
+together only ever made the picture darker or more colourful, never brighter, and the injury effect still drains
+the colour with `Vibrance` on. The sun's and moon's shadows are already at full strength, so there's no setting
+for darker shadows.
 
 The render report shows the ambient light, the sun's shadow strength, ambient occlusion and the colour grading as
 they are, with these applied.

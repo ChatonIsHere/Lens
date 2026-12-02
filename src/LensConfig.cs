@@ -46,7 +46,6 @@ internal static class LensConfig
     internal static MelonPreferences_Entry<float> _skyLight;
     internal static MelonPreferences_Entry<float> _contrast;
     internal static MelonPreferences_Entry<float> _vibrance;
-    internal static MelonPreferences_Entry<float> _shadowDepth;
     internal static MelonPreferences_Entry<bool> _softParticles;
 
     public static float RenderScale => Math.Max(0f, _renderScale.Value);
@@ -85,7 +84,6 @@ internal static class LensConfig
     public static float SkyLight => Experimental ? Clamp(_skyLight.Value, 0f, 1f) : 0f;
     public static float Contrast => Experimental ? Clamp(_contrast.Value, 0f, 50f) : 0f;
     public static float Vibrance => Experimental ? Clamp(_vibrance.Value, 0f, 100f) : 0f;
-    public static float ShadowDepth => Experimental ? Clamp(_shadowDepth.Value, 0f, 1f) : 0f;
     public static bool SoftParticles => Experimental && _softParticles.Value;
 
     private static float Clamp(float v, float min, float max) => float.IsNaN(v) ? min : Math.Max(min, Math.Min(max, v));
@@ -139,12 +137,11 @@ internal static class LensConfig
 
         var x = experimental = MelonPreferences.CreateCategory("LensExperimental", "Lens (experimental)");
         _experimental = x.CreateEntry("Enabled", false, description: "Turn on the experimental settings below, which are for looks rather than speed: most cost a little frame time. While this is false none of them does anything. None can make anything brighter than the game has it, and the game's own effects (injury draining the colour, fades, the death effect) still show.");
-        _ambientOcclusion = x.CreateEntry("AmbientOcclusion", 0f, description: "Shading in creases, corners and where things meet the ground: the game's own ambient occlusion, which it ships switched off. 0.5 is subtle, 1 medium, 1.5 strong (0 keeps it off). Costs some GPU time.");
-        _skyLight = x.CreateEntry("SkyLight", 0f, description: "Ambient light from the sky instead of from everywhere at once: surfaces facing up keep the game's ambient light, those facing sideways and down get less, so shapes in shade stop looking flat. 0 to 1 (0 keeps the game's); try 0.5.");
-        _contrast = x.CreateEntry("Contrast", 0f, description: "Contrast added to the game's own, 0 to 50 (0 keeps the game's); try 15.");
-        _vibrance = x.CreateEntry("Vibrance", 0f, description: "Colour added to the game's own, in percent, 0 to 100 (0 keeps the game's); try 20. It applies before the game's colour effects, so injury still drains the colour.");
-        _shadowDepth = x.CreateEntry("ShadowDepth", 0f, description: "How dark the sun's and moon's shadows are at least, 0 to 1 (0 keeps the game's; 1 is fully dark). Never lighter than the game's own.");
-        _softParticles = x.CreateEntry("SoftParticles", false, description: "Smoke, fire and dust fade out where they meet the ground and walls instead of cutting a hard line through them. Only particles whose shaders support it change.");
+        _ambientOcclusion = x.CreateEntry("AmbientOcclusion", 0f, description: "Shading in creases, corners and where things meet the ground: the game's own ambient occlusion, which it ships switched off. 0.5 is subtle, 0.75 medium, 1 strong (0 keeps it off). Costs some GPU time.");
+        _skyLight = x.CreateEntry("SkyLight", 0f, description: "Ambient light from the sky instead of from everywhere at once: surfaces facing up keep the game's ambient light, those facing sideways and down get less, so shapes in shade stop looking flat. 0 to 1 (0 keeps the game's); try 0.8.");
+        _contrast = x.CreateEntry("Contrast", 0f, description: "Contrast added to the game's own, 0 to 50 (0 keeps the game's); try 8. It adds colour as well, so go easy with Vibrance alongside.");
+        _vibrance = x.CreateEntry("Vibrance", 0f, description: "Colour added to the game's own, in percent, 0 to 100 (0 keeps the game's); try 10. It applies before the game's colour effects, so injury still drains the colour.");
+        _softParticles = x.CreateEntry("SoftParticles", false, description: "Smoke, fire and dust fade out where they meet the ground and walls instead of cutting a hard line through them. Only particles whose shaders support it change; no difference showed in testing so far.");
 
         foreach (var entry in Entries)
             entry.OnEntryValueChangedUntyped.Subscribe((_, _) => Changed?.Invoke());

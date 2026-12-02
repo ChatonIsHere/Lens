@@ -87,11 +87,10 @@ internal static class Tablet
         var page = Start("EXPERIMENTAL", "Looks, not speed; never brighter");
         Pick(page, "experimental looks", LensConfig._experimental, (false, "off"), (true, "on"));
         if (!LensConfig.Experimental) return page;
-        Pick(page, "ambient occlusion", LensConfig._ambientOcclusion, (0f, "off"), (0.5f, "subtle"), (1f, "medium"), (1.5f, "strong"));
-        Pick(page, "sky light", LensConfig._skyLight, (0f, "game"), (0.3f, "30%"), (0.5f, "50%"), (0.7f, "70%"));
-        Pick(page, "contrast", LensConfig._contrast, (0f, "game"), (10f, "+10"), (20f, "+20"), (30f, "+30"));
-        Pick(page, "vibrance", LensConfig._vibrance, (0f, "game"), (10f, "+10%"), (20f, "+20%"), (35f, "+35%"));
-        Pick(page, "shadow depth", LensConfig._shadowDepth, (0f, "game"), (0.8f, "80%"), (0.9f, "90%"), (1f, "full"));
+        Pick(page, "ambient occlusion", LensConfig._ambientOcclusion, (0f, "off"), (0.5f, "subtle"), (0.75f, "medium"), (1f, "strong"));
+        Pick(page, "sky light", LensConfig._skyLight, (0f, "game"), (0.3f, "30%"), (0.5f, "50%"), (0.8f, "80%"), (1f, "100%"));
+        Pick(page, "contrast", LensConfig._contrast, (0f, "game"), (5f, "+5"), (8f, "+8"), (12f, "+12"), (15f, "+15"));
+        Pick(page, "vibrance", LensConfig._vibrance, (0f, "game"), (5f, "+5%"), (10f, "+10%"), (15f, "+15%"), (20f, "+20%"));
         Pick(page, "soft particles", LensConfig._softParticles, (false, "off"), (true, "on"));
         return page;
     }
