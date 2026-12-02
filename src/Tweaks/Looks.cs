@@ -103,7 +103,7 @@ internal static class Looks
             ao.enabled.Override(true);
             ao.mode.Override(AmbientOcclusionMode.MultiScaleVolumetricObscurance);
             ao.ambientOnly.Override(false);
-            if (ao.intensity.value != want) ao.intensity.Override(want);
+            ao.intensity.Override(want);
             occluded = ao;
         }
         else if (occluded != null)
